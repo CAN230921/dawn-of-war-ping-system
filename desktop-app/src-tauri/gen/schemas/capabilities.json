@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default capability for main control window and transparent overlay window","local":true,"windows":["main","ping-overlay"],"permissions":["core:default","core:event:default","core:window:default","core:window:allow-set-ignore-cursor-events"]}}

@@ -1,0 +1,67 @@
+name: Build Windows Desktop App (.exe)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            desktop-app/src-tauri -> target
+            desktop-backend -> target
+
+      - name: Test desktop backend
+        run: cargo test --locked --manifest-path desktop-backend/Cargo.toml
+
+      - name: Install frontend dependencies
+        working-directory: desktop-app
+        run: npm ci
+
+      - name: Build Tauri Windows installer & exe
+        working-directory: desktop-app
+        run: npm run tauri build -- --ci -- --locked
+
+      - name: Verify Windows artifacts
+        shell: pwsh
+        run: |
+          $release = 'desktop-app/src-tauri/target/release'
+          foreach ($pattern in @('dow4-ping-app.exe', 'bundle/nsis/*.exe', 'bundle/msi/*.msi')) {
+            $files = @(Get-ChildItem -Path "$release/$pattern" -File -ErrorAction SilentlyContinue)
+            if ($files.Count -eq 0) {
+              throw "Missing Windows artifact: $pattern"
+            }
+            $files | Select-Object Name, Length
+          }
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dow4-tactical-ping-windows
+          if-no-files-found: error
+          path: |
+            desktop-app/src-tauri/target/release/dow4-ping-app.exe
+            desktop-app/src-tauri/target/release/bundle/nsis/*.exe
+            desktop-app/src-tauri/target/release/bundle/msi/*.msi

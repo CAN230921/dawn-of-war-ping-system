@@ -1,0 +1,19 @@
+[package]
+name = "dow4-ping-app"
+version = "0.1.0"
+description = "Dawn of War IV External Tactical Ping Overlay"
+authors = ["dow4-ping contributors"]
+edition = "2021"
+
+[lib]
+name = "dow4_ping_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dow4-desktop-backend = { path = "../../desktop-backend", features = ["tauri-api"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }

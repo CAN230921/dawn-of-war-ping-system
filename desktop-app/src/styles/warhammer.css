@@ -1,0 +1,872 @@
+:root {
+  --bg-obsidian: #0c0b09;
+  --bg-surface: #12100d;
+  --bg-inset: #100e0c;
+  --border-iron: #362f26;
+  --border-bronze: #5c482d;
+  --border-gold: #c8974a;
+  --gold-light: #f0c97a;
+  --gold-mid: #c99242;
+  --gold-dim: #926d38;
+  --text-ivory: #ebe2d0;
+  --text-parchment: #b8ad99;
+  --text-ash: #7a7162;
+  --crimson: #c74740;
+  --emerald: #5ae6a6;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #070605;
+  color: var(--text-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.overlay-body,
+body.overlay-body #root {
+  background: transparent !important;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------- 外壳：在浏览器居中展示窗体，在 Tauri 中全窗铺满 ---------- */
+.gothic-stage {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(120, 74, 30, 0.16), transparent 55%),
+    #060504;
+  padding: 18px;
+}
+
+.gothic-stage.is-tauri {
+  padding: 0;
+  background: var(--bg-obsidian);
+  align-items: stretch;
+}
+
+.gothic-window {
+  width: 100%;
+  max-width: 420px;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(78, 52, 24, 0.14), transparent 58%),
+    var(--bg-obsidian);
+  border: 1px solid #3f3322;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(210, 165, 92, 0.1) inset;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.gothic-stage.is-tauri .gothic-window {
+  max-width: none;
+  min-height: 100vh;
+  border: 1px solid #352b1d;
+  box-shadow: none;
+}
+
+/* ---------- 顶部定制无边框金属标题栏 ---------- */
+.gothic-titlebar {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  background: linear-gradient(180deg, #1b1611 0%, #100d0a 100%);
+  border-bottom: 1px solid #4a3a24;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-ivory);
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.win-btn {
+  width: 30px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  color: #b7ac99;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.win-btn:hover {
+  color: var(--gold-light);
+  background: rgba(200, 151, 74, 0.12);
+}
+
+.win-btn.close:hover {
+  color: #fff2f0;
+  background: rgba(199, 71, 64, 0.55);
+}
+
+/* ---------- 哥特史诗 Hero 头图区 ---------- */
+.gothic-hero {
+  position: relative;
+  height: 208px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 2px solid #594426;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+  background-color: #0b0907;
+}
+
+.gothic-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  filter: contrast(1.12) saturate(1.25) brightness(1.06);
+  pointer-events: none;
+}
+
+.gothic-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 8, 6, 0.9) 0%, rgba(10, 8, 6, 0.65) 40%, rgba(10, 8, 6, 0.06) 66%, rgba(10, 8, 6, 0.14) 100%),
+    linear-gradient(180deg, rgba(10, 8, 6, 0.36) 0%, transparent 28%, rgba(10, 8, 6, 0.48) 100%);
+  pointer-events: none;
+}
+
+.hero-status {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  background: transparent;
+  font-size: 12px;
+  color: #ccc1ae;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+}
+
+.hero-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8a8275;
+}
+
+.hero-status.connected {
+  color: var(--emerald);
+  border-color: rgba(90, 230, 166, 0.4);
+}
+.hero-status.connected .hero-status-dot {
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+}
+
+.hero-status.connecting {
+  color: var(--gold-light);
+}
+.hero-status.connecting .hero-status-dot {
+  background: var(--gold-light);
+}
+
+.hero-status.error {
+  color: #ff8a82;
+}
+.hero-status.error .hero-status-dot {
+  background: var(--crimson);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 26px 20px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  max-width: 230px;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.08em;
+  color: #f3ead8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.hero-subtitle {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #cbc0ab;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* 锻造古铜斜切铆钉主按钮 */
+.btn-forge-gold {
+  position: relative;
+  margin-top: 14px;
+  width: 148px;
+  height: 38px;
+  border: none;
+  cursor: pointer;
+  padding: 1.5px;
+  background: linear-gradient(180deg, #fae09c 0%, #9b6a27 52%, #e4b15b 100%);
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78));
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.btn-forge-gold:hover {
+  filter: drop-shadow(0 4px 14px rgba(218, 160, 68, 0.42)) brightness(1.08);
+}
+
+.btn-forge-gold:active {
+  transform: translateY(1px);
+}
+
+.btn-forge-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: linear-gradient(180deg, #d79c47 0%, #b5782c 55%, #8f5b1e 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 236, 184, 0.65),
+    inset 0 -2px 4px rgba(58, 32, 8, 0.55);
+  clip-path: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 8px
+  );
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #160e06;
+  text-shadow: 0 1px 0 rgba(255, 224, 152, 0.45);
+}
+
+.btn-forge-gold.active {
+  background: linear-gradient(180deg, #8df5c4 0%, #2a8a63 55%, #5ee8a8 100%);
+}
+
+.btn-forge-gold.active .btn-forge-inner {
+  background: linear-gradient(180deg, #43b584 0%, #277d58 55%, #1c5c40 100%);
+  color: #ecfff6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 按钮左右微缩铆钉 */
+.btn-forge-inner::before,
+.btn-forge-inner::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #4e3110;
+  box-shadow: 0 0.5px 0 rgba(255, 225, 165, 0.7);
+}
+
+.btn-forge-inner::before {
+  left: 9px;
+}
+
+.btn-forge-inner::after {
+  right: 9px;
+}
+
+.hero-footnote {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #a99e8b;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+/* 头图右侧拱窗地图上的动态实时呼吸标点 */
+@keyframes hero-beacon-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.45);
+    opacity: 0;
+  }
+}
+
+.hero-beacon {
+  position: absolute;
+  left: 72%;
+  top: 60%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-beacon-ring {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  background: radial-gradient(circle, currentColor 0%, transparent 72%);
+  opacity: 0.2;
+}
+
+.hero-beacon-ring-outer {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.25px solid currentColor;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px currentColor;
+  opacity: 0.78;
+}
+
+.hero-beacon-wave {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.25px solid currentColor;
+  animation: hero-beacon-pulse 2.2s ease-out infinite;
+}
+
+.hero-beacon-core {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor, 0 0 3px #ffffff;
+}
+
+/* ---------- 下方无边框极简内容区 ---------- */
+.gothic-body {
+  padding: 20px 22px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-ivory);
+}
+
+.gold-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #dbb16a;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.gold-link-btn:hover:not(:disabled) {
+  color: #f6d797;
+}
+
+.gold-link-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  color: #b5aa97;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.icon-ghost-btn:hover {
+  color: var(--gold-light);
+  background: rgba(200, 151, 74, 0.1);
+}
+
+/* 凹陷黑铁输入框 */
+.input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.gothic-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 38px 0 13px;
+  background: #100e0c;
+  border: 1px solid #3c3429;
+  border-radius: 4px;
+  color: var(--text-ivory);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gothic-input.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.gothic-input::placeholder {
+  color: #6a6255;
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.gothic-input:focus {
+  border-color: #9e7a43;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(200, 151, 74, 0.2);
+}
+
+.gothic-input:disabled {
+  opacity: 0.55;
+}
+
+.input-inline-action {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  color: #9f9482;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.input-inline-action:hover:not(:disabled) {
+  color: var(--gold-light);
+}
+
+.input-inline-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* 加入/退出房间全宽铁艺按钮 */
+.btn-gothic-action {
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  border-radius: 4px;
+  border: 1px solid #453c30;
+  background: linear-gradient(180deg, #27231f 0%, #1a1714 100%);
+  color: #9a9080;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-gothic-action.ready {
+  border-color: #8b6a38;
+  background: linear-gradient(180deg, #4b3822 0%, #2d2114 100%);
+  color: #f3e6cc;
+  box-shadow: inset 0 1px 0 rgba(240, 201, 122, 0.28);
+}
+
+.btn-gothic-action.ready:hover:not(:disabled) {
+  border-color: #c8974a;
+  background: linear-gradient(180deg, #5e4529 0%, #3a2a18 100%);
+}
+
+.btn-gothic-action.danger {
+  border-color: rgba(199, 71, 64, 0.65);
+  background: linear-gradient(180deg, #421d1a 0%, #2a1210 100%);
+  color: #ffb8b3;
+}
+
+.btn-gothic-action.danger:hover {
+  border-color: #e06159;
+  background: linear-gradient(180deg, #552521 0%, #361714 100%);
+}
+
+.btn-gothic-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+/* 经典古铜菱形分隔线 ── ◆ ── */
+.gothic-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 16px;
+}
+
+.gothic-divider::before,
+.gothic-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(164, 125, 68, 0.42), rgba(164, 125, 68, 0.55));
+}
+
+.gothic-divider::after {
+  background: linear-gradient(90deg, rgba(164, 125, 68, 0.55), rgba(164, 125, 68, 0.42), transparent);
+}
+
+.gothic-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid #b58947;
+  background: #22190e;
+  flex-shrink: 0;
+}
+
+/* 三段一体式古铜分段条 */
+.gothic-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #483e31;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #100e0c;
+}
+
+.gothic-seg-btn {
+  height: 38px;
+  border: none;
+  border-right: 1px solid #383026;
+  background: transparent;
+  color: #cfc5b4;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.gothic-seg-btn:last-child {
+  border-right: none;
+}
+
+.gothic-seg-btn:hover:not(:disabled):not(.active) {
+  color: var(--gold-light);
+  background: rgba(200, 151, 74, 0.08);
+}
+
+.gothic-seg-btn.active {
+  background: linear-gradient(180deg, #6d4c2b 0%, #462f19 100%);
+  color: #f7ecd6;
+  box-shadow:
+    inset 0 0 0 1px rgba(224, 174, 98, 0.58),
+    inset 0 1px 0 rgba(255, 226, 165, 0.32);
+}
+
+.gothic-seg-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 自定义服务器地址抽屉 */
+.url-drawer {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #110f0d;
+  border: 1px solid #352e24;
+}
+
+.url-drawer label {
+  display: block;
+  font-size: 11px;
+  color: #9c9180;
+  margin-bottom: 4px;
+}
+
+/* 我的标点样式：水平双行 */
+.style-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.style-row:last-child {
+  margin-bottom: 0;
+}
+
+.style-label {
+  width: 64px;
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: #c7bca8;
+  letter-spacing: 0.04em;
+}
+
+.gothic-swatches {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gothic-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.14s ease;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.gothic-swatch:hover {
+  transform: scale(1.1);
+}
+
+.gothic-swatch.selected {
+  box-shadow:
+    0 0 0 3px var(--bg-obsidian),
+    0 0 0 4.5px #ede3d1,
+    0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+/* 底部单行分辨率校准 */
+.calib-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  color: var(--text-ivory);
+  cursor: pointer;
+}
+
+.calib-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #dfd5c2;
+}
+
+.calib-trigger-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: #dcd1be;
+}
+
+.calib-drawer {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calib-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #483e31;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #100e0c;
+}
+
+.calib-grid .gothic-seg-btn {
+  height: 32px;
+  font-size: 12.5px;
+}
+
+.error-strip {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: rgba(199, 71, 64, 0.14);
+  border: 1px solid rgba(199, 71, 64, 0.48);
+  color: #ffaaa4;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* ---------- 透明悬浮窗 Overlay 动画（保持不变） ---------- */
+@keyframes ping-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.ping-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  animation: ping-ripple 1.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.ping-core {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+  pointer-events: none;
+}
+
+.ping-tag {
+  position: absolute;
+  transform: translate(-50%, -155%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  background: rgba(11, 13, 16, 0.85);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.overlay-root {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.overlay-hud {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(11, 13, 16, 0.72);
+  border: 1px solid rgba(224, 180, 90, 0.55);
+  color: var(--gold-light);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
