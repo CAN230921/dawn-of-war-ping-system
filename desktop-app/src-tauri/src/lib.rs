@@ -52,33 +52,55 @@ fn show_passive_overlay(window: &WebviewWindow, monitor: &tauri::Monitor) -> Res
         .set_ignore_cursor_events(true)
         .map_err(|e| format!("无法开启鼠标穿透：{e}"))?;
 
-    #[cfg(windows)]
-    verify_windows_click_through(window)?;
-
     if window.get_webview_window(MAIN_LABEL).is_none() {
         return Err("主窗口已关闭".into());
     }
-    window.show().map_err(|e| e.to_string())?;
 
     #[cfg(windows)]
-    verify_windows_click_through(window)?;
+    show_windows_overlay(window)?;
+
+    #[cfg(not(windows))]
+    window.show().map_err(|e| e.to_string())?;
 
     Ok(())
 }
 
 #[cfg(windows)]
-fn verify_windows_click_through(window: &WebviewWindow) -> Result<(), String> {
+fn show_windows_overlay(window: &WebviewWindow) -> Result<(), String> {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongW, GWL_EXSTYLE, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
+        GetForegroundWindow, GetWindowLongW, SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST,
+        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, WS_EX_LAYERED,
+        WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
     };
 
     // Reading the HWND through Tauri waits for earlier window commands to run.
-    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?.0;
     let required = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
-    let style = unsafe { GetWindowLongW(hwnd.0, GWL_EXSTYLE) } as u32;
-    if style & required != required {
-        return Err("Windows 未启用悬浮窗点穿，已取消显示".into());
+    let has_input_styles = || unsafe { GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & required == required };
+    if !has_input_styles() {
+        return Err("Windows 未启用鼠标穿透，已取消显示".into());
     }
+
+    // Tao's show() can activate a window that was initially hidden.
+    let shown = unsafe {
+        SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE,
+        )
+    };
+    if shown == 0 {
+        return Err(format!("无法显示悬浮窗：{}", std::io::Error::last_os_error()));
+    }
+    if !has_input_styles() || unsafe { GetForegroundWindow() } == hwnd {
+        unsafe { ShowWindow(hwnd, SW_HIDE) };
+        return Err("Windows 无法保持悬浮窗点穿或焦点，已关闭悬浮窗".into());
+    }
+
     Ok(())
 }
 

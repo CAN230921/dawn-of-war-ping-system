@@ -107,8 +107,11 @@ try {
         # WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT
         $required = 0x08080020
         $style = [OverlaySmoke]::GetWindowLongW($overlay, -20)
-        if (($style -band $required) -ne $required -or [OverlaySmoke]::GetForegroundWindow() -eq $overlay) {
-            throw 'The overlay can take mouse input or foreground focus'
+        if (($style -band $required) -ne $required) {
+            throw ("The overlay window styles were 0x{0:X8}, expected 0x{1:X8}" -f $style, $required)
+        }
+        if ([OverlaySmoke]::GetForegroundWindow() -eq $overlay) {
+            throw 'The overlay became the foreground window'
         }
 
         Click-Button $closeButton $overlay
