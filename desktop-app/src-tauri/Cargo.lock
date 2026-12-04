@@ -681,13 +681,14 @@ dependencies = [
 
 [[package]]
 name = "dow4-ping-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dow4-desktop-backend",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

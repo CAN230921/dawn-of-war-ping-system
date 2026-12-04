@@ -233,11 +233,6 @@ export async function closeOverlayWindow(): Promise<void> {
   await invoke('close_overlay_window');
 }
 
-export async function setOverlayClickThrough(ignore: boolean): Promise<void> {
-  if (!IN_TAURI) return;
-  await invoke('set_overlay_click_through', { ignore });
-}
-
 export async function emitOverlayPing(ping: ActivePing): Promise<void> {
   if (!IN_TAURI) return;
   await emit(OVERLAY_EVENT_PING, ping);

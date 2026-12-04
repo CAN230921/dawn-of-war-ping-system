@@ -44,6 +44,12 @@ jobs:
         working-directory: desktop-app
         run: npm run tauri build -- --ci -- --locked
 
+      - name: Test Windows overlay click-through
+        shell: powershell
+        run: |
+          $smoke = [scriptblock]::Create((Get-Content -Raw -Encoding UTF8 desktop-app/tests/windows-overlay.ps1))
+          & $smoke -Executable ./desktop-app/src-tauri/target/release/dow4-ping-app.exe
+
       - name: Verify Windows artifacts
         shell: pwsh
         run: |

@@ -13,7 +13,6 @@ import {
   openOverlayWindow,
   placeMinimapPing,
   sendRoomPing,
-  setOverlayClickThrough,
 } from './api/tauri';
 import { createPresetCalibration } from './utils/calibration';
 import { OverlayWindow } from './components/OverlayWindow';
@@ -81,6 +80,7 @@ function GothicCompanion() {
   const [activeRoute, setActiveRoute] = useState<ActiveRelayRoute | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [overlayOpen, setOverlayOpen] = useState(false);
+  const [overlayBusy, setOverlayBusy] = useState(false);
   const [showCalib, setShowCalib] = useState(false);
 
   const settingsRef = useRef(settings);
@@ -211,21 +211,21 @@ function GothicCompanion() {
   };
 
   const handleToggleOverlay = async () => {
+    if (overlayBusy) return;
     if (!IN_TAURI) {
       setOverlayOpen((v) => !v);
       return;
     }
+    setOverlayBusy(true);
+    setErrorMessage(null);
     try {
-      if (overlayOpen) {
-        await closeOverlayWindow();
-        setOverlayOpen(false);
-      } else {
-        await openOverlayWindow();
-        await setOverlayClickThrough(true);
-        setOverlayOpen(true);
-      }
+      if (overlayOpen) await closeOverlayWindow();
+      else await openOverlayWindow();
+      setOverlayOpen(!overlayOpen);
     } catch (err) {
       setErrorMessage(`悬浮窗切换失败：${String(err)}`);
+    } finally {
+      setOverlayBusy(false);
     }
   };
 
@@ -342,6 +342,8 @@ function GothicCompanion() {
               <button
                 type="button"
                 className={`btn-forge-gold ${overlayOpen ? 'active' : ''}`}
+                disabled={overlayBusy}
+                aria-pressed={overlayOpen}
                 onClick={() => void handleToggleOverlay()}
               >
                 <span className="btn-forge-inner">
