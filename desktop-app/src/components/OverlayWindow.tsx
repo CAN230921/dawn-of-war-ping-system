@@ -15,11 +15,6 @@ export function OverlayWindow() {
   }));
 
   useEffect(() => {
-    document.body.classList.add('overlay-body');
-    return () => document.body.classList.remove('overlay-body');
-  }, []);
-
-  useEffect(() => {
     let unlistenPing: (() => void) | undefined;
     let unlistenSync: (() => void) | undefined;
 

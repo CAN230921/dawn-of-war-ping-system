@@ -15,7 +15,6 @@ import {
   sendRoomPing,
 } from './api/tauri';
 import { createPresetCalibration } from './utils/calibration';
-import { OverlayWindow } from './components/OverlayWindow';
 import { RoomPanel } from './components/RoomPanel';
 import type {
   ActivePing,
@@ -67,14 +66,6 @@ function ImperialReticleIcon() {
 }
 
 export function App() {
-  const isOverlayMode = new URLSearchParams(window.location.search).get('mode') === 'overlay';
-  if (isOverlayMode) {
-    return <OverlayWindow />;
-  }
-  return <GothicCompanion />;
-}
-
-function GothicCompanion() {
   const [settings, setSettings] = useState<ProfileSettings>(loadSettings);
   const [status, setStatus] = useState<ConnectionStatus>('idle');
   const [activeRoute, setActiveRoute] = useState<ActiveRelayRoute | null>(null);
